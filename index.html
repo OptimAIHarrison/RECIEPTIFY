@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Receiptify</title>
+<meta name="theme-color" content="#F3F6FB">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Receiptify">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icons/logo.svg">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+:root{--bg:#F3F6FB;--s1:#fff;--s2:#E8EEF8;--line:#DCE3EF;--tx:#0F2A52;--mut:#60738F;--nv:#0F2A52;--acc:#2563EB;--bad:#D64545;--warn:#E2A93B;color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overscroll-behavior:none}
+body{padding-top:env(safe-area-inset-top,0px)}
+#app{max-width:600px;margin:0 auto;padding:0 16px 110px}
+svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.top{display:flex;align-items:center;justify-content:space-between;height:52px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:18px;letter-spacing:-.2px}
+.brand svg{width:30px;height:30px}
+.ib{background:none;border:0;color:var(--nv);padding:8px;margin-right:-8px}
+.bar{display:flex;align-items:center;justify-content:space-between;height:48px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;margin:0 -16px;padding:0 16px}
+.bar b{font-size:17px}
+.lt{font-size:32px;font-weight:700;margin:6px 0 14px;letter-spacing:-.5px}
+.lnk{background:none;border:0;color:var(--acc);font:inherit;padding:8px 0;cursor:pointer}.lnk.b{font-weight:600}
+input,select,textarea{width:100%;background:transparent;color:var(--tx);border:0;font:inherit;padding:0;outline:0;min-width:0}
+select{appearance:none;-webkit-appearance:none}
+::placeholder{color:#9AA9C0}
+.grp{background:var(--s1);border-radius:12px;overflow:hidden;margin-bottom:16px;box-shadow:0 1px 2px #0f2a520f}
+.fld{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);min-height:48px}
+.fld:last-child{border-bottom:0}
+.fld>span{color:var(--mut);width:84px;flex:none;font-size:15px}
+.fld input,.fld select{text-align:right}.fld textarea{resize:none}
+.sec{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px;margin:20px 6px 8px}
+.note{color:var(--mut);font-size:13px;padding:0 6px;margin:-8px 0 16px}
+.search{display:flex;gap:8px;align-items:center;background:#E6ECF6;border-radius:10px;padding:0 12px;height:40px;color:var(--mut);margin-bottom:12px}
+.search input{text-align:left}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 8px;padding:0 16px 4px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--s1);color:var(--mut);border-radius:99px;padding:5px 12px;font:inherit;font-size:14px}
+.chip.on{background:var(--nv);border-color:var(--nv);color:#fff}
+.mh{display:flex;justify-content:space-between;color:var(--mut);font-size:13px;text-transform:uppercase;letter-spacing:.6px;margin:18px 6px 8px}
+.rc{display:flex;gap:12px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+.rc:last-child{border-bottom:0}.rc:active{background:var(--s2)}
+.th{width:44px;height:56px;border-radius:6px;object-fit:cover;background:var(--s2);flex:none;display:grid;place-items:center;color:var(--mut)}
+.rc .m{flex:1;min-width:0}.rc .m b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc .d{color:var(--mut);font-size:13px}.tg{color:var(--acc);font-size:13px}
+.amt{font-variant-numeric:tabular-nums;font-weight:600}
+.hero{background:var(--nv);color:#fff;border-radius:16px;padding:18px;margin-bottom:16px}
+.hero small{color:#A9BEE0;font-size:13px;text-transform:uppercase;letter-spacing:.6px}
+.hero b{display:block;font-size:34px;letter-spacing:-.5px;font-variant-numeric:tabular-nums;margin:2px 0 2px}
+.hero .r{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.hero button{background:#fff;color:var(--nv);border:0;border-radius:99px;padding:9px 16px;font:inherit;font-weight:600;font-size:14px}
+.hero button:disabled{opacity:.4}
+.banner{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#FFF5DC;border-left:3px solid var(--warn);border-radius:10px;padding:12px 14px;margin-bottom:14px}
+.banner small{color:var(--mut);display:block}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:var(--nv);color:#fff;border:0;border-radius:12px;height:50px;font:inherit;font-weight:600;margin-bottom:10px;cursor:pointer}
+.btn.g{background:var(--s1);color:var(--nv);box-shadow:0 1px 2px #0f2a521a}.btn.r{background:var(--s1);color:var(--bad);box-shadow:0 1px 2px #0f2a521a}
+.btn:disabled{opacity:.4}
+.act{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid var(--line);font:inherit;color:var(--tx);padding:14px;text-align:left}
+.act:last-child{border-bottom:0}.act.r{color:var(--bad)}.act span{color:var(--mut)}
+.sw{display:flex;justify-content:space-between;align-items:center;padding:12px 14px}
+.sw input{width:22px;height:22px;accent-color:var(--nv)}
+.it{display:grid;grid-template-columns:1fr 44px 74px 28px;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);align-items:center}
+.it input{background:var(--bg);border-radius:8px;padding:8px}.it .x{background:none;border:0;color:var(--mut);padding:0}
+.photo{position:relative;margin-bottom:16px}
+.photo img{width:100%;max-height:260px;object-fit:cover;border-radius:12px;display:block;background:#dfe6f2}
+.photo button{position:absolute;right:10px;bottom:10px;background:#0f2a52cc;color:#fff;border:0;border-radius:99px;padding:8px 14px;font:inherit;font-size:14px;display:flex;gap:6px;align-items:center}
+.nophoto{width:100%;height:110px;border:1.5px dashed #B5C3DC;border-radius:12px;background:none;color:var(--acc);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:inherit;margin-bottom:16px}
+.ar{display:flex;align-items:center;gap:12px;padding:14px;border-bottom:1px solid var(--line);cursor:pointer}
+.ar:last-child{border-bottom:0}.ar:active{background:var(--s2)}
+.ar .fi{width:40px;height:40px;border-radius:10px;background:var(--s2);color:var(--nv);display:grid;place-items:center}
+.ar .m{flex:1;min-width:0}.ar .m b{display:block}.ar .d{color:var(--mut);font-size:13px}
+.empty{text-align:center;color:var(--mut);padding:50px 20px}.empty svg{width:44px;height:44px;margin-bottom:10px;opacity:.7}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fffffff2;backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:flex-start;padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px));z-index:10}
+body.hn nav{display:none}
+nav button{background:none;border:0;color:#7F90AC;font:inherit;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px;width:33%;padding:2px 0}
+nav button.on{color:var(--nv);font-weight:600}
+nav .sc{color:var(--nv)}nav .sc i{width:54px;height:54px;border-radius:50%;background:var(--nv);color:#fff;display:grid;place-items:center;margin-top:-24px;border:4px solid var(--bg);box-shadow:0 3px 10px #0f2a5240}
+#cam{position:fixed;inset:0;background:#000;z-index:50;display:flex;flex-direction:column;color:#fff}
+#cam[hidden]{display:none}
+#cam video,#cam #shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+#cam #shot{display:none;object-fit:contain}
+#cam.rv #shot{display:block}#cam.rv video,#cam.rv .gd{display:none}
+.gd{position:absolute;inset:14% 9% 22%;pointer-events:none;opacity:.9;background:
+linear-gradient(#fff,#fff) top left/26px 3px,linear-gradient(#fff,#fff) top left/3px 26px,linear-gradient(#fff,#fff) top right/26px 3px,linear-gradient(#fff,#fff) top right/3px 26px,
+linear-gradient(#fff,#fff) bottom left/26px 3px,linear-gradient(#fff,#fff) bottom left/3px 26px,linear-gradient(#fff,#fff) bottom right/26px 3px,linear-gradient(#fff,#fff) bottom right/3px 26px;background-repeat:no-repeat}
+.ct{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);left:0;right:0;text-align:center;font-size:14px;text-shadow:0 1px 4px #000}
+.cb{position:absolute;left:0;right:0;bottom:0;padding:20px 28px calc(24px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;align-items:center;background:linear-gradient(transparent,#000b)}
+.cb button{background:none;border:0;color:#fff;font:inherit;font-size:16px;min-width:70px}
+.shut{width:74px;height:74px;border-radius:50%!important;border:4px solid #fff!important;background:#fff!important;box-shadow:inset 0 0 0 4px #000;min-width:0!important}.shut:active{transform:scale(.93)}
+.rvb{display:none}#cam.rv .rvb{display:flex}#cam.rv .lvb{display:none}
+#toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--nv);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:60;max-width:90%;opacity:0;pointer-events:none;transition:opacity .2s}#toast.on{opacity:1}
+#lb{position:fixed;inset:0;background:#000;z-index:40;display:flex;align-items:center;justify-content:center}#lb[hidden]{display:none}#lb img{max-width:100%;max-height:100%}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav>
+  <button id="n-list"><svg class="i"><use href="#receipt"/></svg>Receipts</button>
+  <button id="n-add" class="sc"><i><svg class="i"><use href="#camera"/></svg></i>Scan</button>
+  <button id="n-arch"><svg class="i"><use href="#archive"/></svg>Archive</button>
+</nav>
+<div id="cam" hidden>
+  <video id="vid" playsinline muted autoplay></video><img id="shot" alt="">
+  <div class="gd"></div><div class="ct">Fit the receipt inside the frame</div>
+  <div class="cb lvb"><button id="c-x">Cancel</button><button class="shut" id="c-shot" aria-label="Take photo"></button><button id="c-flip">Flip</button></div>
+  <div class="cb rvb"><button id="c-re">Retake</button><span></span><button id="c-use" style="font-weight:700">Use Photo</button></div>
+</div>
+<div id="lb" hidden><img alt=""></div>
+<div id="toast"></div>
+<input type="file" id="file" accept="image/*" capture="environment" hidden>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol>
+<symbol id="camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+<symbol id="archive" viewBox="0 0 24 24"><path d="M3 5h18v4H3zM5 9v10h14V9M10 13h4"/></symbol>
+<symbol id="sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="logo" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0F2A52"/><path d="M19 11H45V52L41.75 49.5 38.5 52 35.25 49.5 32 52 28.75 49.5 25.5 52 22.25 49.5 19 52Z" fill="#fff"/><rect x="23.5" y="18" width="17" height="2.6" rx="1.3" fill="#A9BEE0"/><rect x="23.5" y="24" width="17" height="2.6" rx="1.3" fill="#A9BEE0"/><rect x="23.5" y="30" width="10" height="2.6" rx="1.3" fill="#A9BEE0"/><circle cx="44" cy="44" r="10" fill="#2F7BFF" stroke="#0F2A52" stroke-width="2.5"/><path d="M39.5 44.2l3.3 3.3 6-6.4" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
+<script src="jszip.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>(Number(n)||0).toLocaleString('en-AU',{style:'currency',currency:'AUD'});
+const ic=n=>`<svg class="i"><use href="#${n}"/></svg>`;
+const CATS=['Meals','Travel','Fuel','Office','Software','Medical','Other'];
+let db=null,mem=[],all=[],view='list',back='list',cur=null,isNew=false,curArch='',flt={q:'',tag:''},stt={day:1,email:'',lastClosed:''},closeName='',closeDl=true;
+
+/* storage */
+const openDB=()=>new Promise(res=>{try{const r=indexedDB.open('receiptify',1);r.onupgradeneeded=()=>r.result.createObjectStore('r',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});
+const tx=(m,f)=>new Promise((res,rej)=>{const t=db.transaction('r',m),q=f(t.objectStore('r'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)});
+async function load(){all=db?await tx('readonly',s=>s.getAll()):mem;all.sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id))}
+async function save(r){if(db)await tx('readwrite',s=>s.put(r));else{mem=mem.filter(x=>x.id!==r.id);mem.push(r)}}
+async function remove(id){if(db)await tx('readwrite',s=>s.delete(id));else mem=mem.filter(x=>x.id!==id)}
+try{Object.assign(stt,JSON.parse(localStorage.getItem('rf-settings')||'{}'))}catch(e){}
+const saveSet=()=>{try{localStorage.setItem('rf-settings',JSON.stringify(stt))}catch(e){}};
+
+/* helpers */
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const sum=rows=>rows.reduce((s,r)=>s+(Number(r.total)||0),0);
+const itemsSum=r=>(r.items||[]).reduce((a,i)=>a+(Number(i.qty)||1)*(Number(i.price)||0),0);
+const monthName=m=>new Date(m+'-15').toLocaleDateString('en-AU',{month:'long',year:'numeric'});
+const monthShort=m=>new Date(m+'-15').toLocaleDateString('en-AU',{month:'short'});
+const shortDate=d=>new Date(d+'T12:00').toLocaleDateString('en-AU',{day:'numeric',month:'short'});
+const longDate=d=>new Date(d+'T12:00').toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'});
+const active=()=>all.filter(r=>!r.archId);
+function periodName(rows){const m=[...new Set(rows.map(r=>r.date.slice(0,7)))].sort();if(!m.length)return monthName(today().slice(0,7));return m.length===1?monthName(m[0]):monthShort(m[0])+' – '+monthName(m[m.length-1])}
+function archives(){const g={};all.filter(r=>r.archId).forEach(r=>(g[r.archId]=g[r.archId]||{id:r.archId,name:r.archName,closed:r.archDate,rows:[]}).rows.push(r));return Object.values(g).sort((a,b)=>b.closed.localeCompare(a.closed))}
+const due=()=>new Date().getDate()>=+stt.day&&stt.lastClosed!==today().slice(0,7)&&active().length>0;
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2800)}
+function shrink(file){return new Promise(res=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.75))};img.onerror=()=>res(null);img.src=u})}
+const blank=img=>({id:uid(),merchant:'',date:today(),total:'',category:'Other',tags:[],items:[],notes:'',img:img||'',archId:'',archName:'',archDate:''});
+const FULL=['form','close','settings','ad'];
+function go(v){view=v;document.body.classList.toggle('hn',FULL.includes(v));render();scrollTo(0,0)}
+
+/* camera */
+let stream=null,facing='environment',shot='',camFor='new';
+async function startStream(){stopStream();stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1920},height:{ideal:1920}},audio:false});const v=$('#vid');v.srcObject=stream;await v.play()}
+function stopStream(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+async function openCam(mode){
+  camFor=mode;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('#file').click();return}
+  $('#cam').classList.remove('rv');$('#cam').hidden=false;
+  try{await startStream()}catch(e){closeCam();toast('Camera unavailable. Opening photo picker.');$('#file').click()}
+}
+function closeCam(){stopStream();$('#cam').hidden=true;$('#cam').classList.remove('rv')}
+function accept(img){if(camFor==='retake'&&cur){sync();cur.img=img;render()}else{cur=blank(img);isNew=true;back='list';go('form')}}
+$('#n-add').onclick=()=>openCam('new');
+$('#c-x').onclick=closeCam;
+$('#c-flip').onclick=async()=>{facing=facing==='environment'?'user':'environment';try{await startStream()}catch(e){toast('Could not switch camera')}};
+$('#c-shot').onclick=()=>{const v=$('#vid');if(!v.videoWidth)return;const k=Math.min(1,1600/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=v.videoWidth*k;c.height=v.videoHeight*k;c.getContext('2d').drawImage(v,0,0,c.width,c.height);shot=c.toDataURL('image/jpeg',.78);stopStream();$('#shot').src=shot;$('#cam').classList.add('rv');if(navigator.vibrate)navigator.vibrate(15)};
+$('#c-re').onclick=async()=>{$('#cam').classList.remove('rv');try{await startStream()}catch(e){closeCam()}};
+$('#c-use').onclick=()=>{const s=shot;closeCam();accept(s)};
+$('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const img=await shrink(f);if(img)accept(img)};
+
+/* views */
+function render(){
+  $('#n-list').classList.toggle('on',view==='list');$('#n-arch').classList.toggle('on',view==='archives');
+  const v={list:listV,form:formV,archives:archivesV,ad:adV,close:closeV,settings:settingsV}[view];
+  $('#app').innerHTML=v();bind();
+}
+function rowsHTML(rows){return `<div class="grp">`+rows.map(r=>`<div class="rc" data-open="${r.id}">${r.img?`<img class="th" src="${r.img}" alt="">`:`<div class="th">${ic('receipt')}</div>`}<div class="m"><b>${esc(r.merchant||'Untitled')}</b><div class="d">${shortDate(r.date)} · ${esc(r.category)}${r.items&&r.items.length?' · '+r.items.length+' items':''}</div>${(r.tags||[]).length?`<div class="tg">${r.tags.map(t=>'#'+esc(t)).join(' ')}</div>`:''}</div><div class="amt">${money(r.total)}</div></div>`).join('')+`</div>`}
+function listV(){
+  const act=active(),tags=[...new Set(act.flatMap(r=>r.tags||[]))].sort(),q=flt.q.toLowerCase();
+  const rows=act.filter(r=>(!flt.tag||(r.tags||[]).includes(flt.tag))&&(!q||(r.merchant+' '+r.notes+' '+(r.items||[]).map(i=>i.name).join(' ')).toLowerCase().includes(q)));
+  let h=`<div class="top"><div class="brand"><svg><use href="#logo"/></svg>Receiptify</div><button class="ib" data-go="settings" aria-label="Settings">${ic('sliders')}</button></div>`;
+  h+=`<div class="hero"><small>${esc(periodName(act))}</small><div class="r"><div><b>${money(sum(act))}</b><span style="color:#A9BEE0;font-size:14px">${act.length} receipt${act.length===1?'':'s'}</span></div><button data-go="close" ${act.length?'':'disabled'}>Close month</button></div></div>`;
+  if(due())h+=`<div class="banner"><div><b>Time to close the month</b><small>Archive it and start fresh</small></div><button class="lnk b" data-go="close">Close</button></div>`;
+  if(act.length)h+=`<div class="search">${ic('search')}<input id="q" type="search" placeholder="Search" value="${esc(flt.q)}"></div>`;
+  if(tags.length)h+=`<div class="chips">${tags.map(t=>`<button class="chip ${t===flt.tag?'on':''}" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}</div>`;
+  if(!act.length)return h+`<div class="empty">${ic('receipt')}<div><b>No receipts this month</b></div>Tap Scan to photograph one.</div>`;
+  if(!rows.length)return h+`<div class="empty">No matches.</div>`;
+  const by={};rows.forEach(r=>(by[r.date.slice(0,7)]=by[r.date.slice(0,7)]||[]).push(r));
+  const ks=Object.keys(by).sort().reverse();
+  ks.forEach(m=>{if(ks.length>1)h+=`<div class="mh"><span>${monthName(m)}</span><span>${money(sum(by[m]))}</span></div>`;h+=rowsHTML(by[m])});
+  return h;
+}
+function formV(){
+  const r=cur;
+  return `<div class="bar"><button class="lnk" id="cancel">Cancel</button><b>${isNew?'New Receipt':'Receipt'}</b><button class="lnk b" id="save">Save</button></div>
+  ${r.img?`<div class="photo"><img src="${r.img}" id="pimg" alt="Receipt"><button id="retake">${ic('camera')}Retake</button></div>`:`<button class="nophoto" id="retake">${ic('camera')}Add photo</button>`}
+  <div class="grp">
+   <label class="fld"><span>Merchant</span><input id="f-m" value="${esc(r.merchant)}" placeholder="Required" autocapitalize="words"></label>
+   <label class="fld"><span>Date</span><input id="f-d" type="date" value="${esc(r.date)}"></label>
+   <label class="fld"><span>Total</span><input id="f-t" type="number" step="0.01" inputmode="decimal" value="${esc(r.total)}" placeholder="0.00"></label>
+   <label class="fld"><span>Category</span><select id="f-c">${CATS.map(c=>`<option ${c===r.category?'selected':''}>${c}</option>`).join('')}</select></label>
+   <label class="fld"><span>Tags</span><input id="f-g" value="${esc((r.tags||[]).join(', '))}" placeholder="tax, client, reimburse" autocapitalize="none"></label>
+  </div>
+  <div class="sec">Items</div>
+  <div class="grp">${(r.items||[]).map((i,x)=>`<div class="it"><input data-i="${x}" data-k="name" value="${esc(i.name)}" placeholder="Item"><input data-i="${x}" data-k="qty" type="number" inputmode="numeric" value="${esc(i.qty)}"><input data-i="${x}" data-k="price" type="number" step="0.01" inputmode="decimal" value="${esc(i.price)}" placeholder="0.00"><button class="x" data-del="${x}" aria-label="Remove">✕</button></div>`).join('')}
+   <div class="fld" style="justify-content:space-between"><button class="lnk" id="add-item">Add item</button>${(r.items||[]).length?`<button class="lnk" id="sum">Set total to ${money(itemsSum(r))}</button>`:''}</div></div>
+  <div class="sec">Notes</div><div class="grp"><label class="fld"><textarea id="f-n" rows="3" placeholder="Optional">${esc(r.notes)}</textarea></label></div>
+  ${isNew?`<button class="btn g" id="save-next">${ic('camera')}Save &amp; scan next</button>`:`<button class="btn r" id="del">Delete receipt</button>`}`;
+}
+function archivesV(){
+  const a=archives();
+  return `<div class="top"><div class="brand"><svg><use href="#logo"/></svg>Receiptify</div></div><div class="lt">Archive</div>`+
+  (a.length?`<div class="grp">${a.map(x=>`<div class="ar" data-arch="${x.id}"><div class="fi">${ic('archive')}</div><div class="m"><b>${esc(x.name)}</b><div class="d">${x.rows.length} receipt${x.rows.length===1?'':'s'} · closed ${longDate(x.closed)}</div></div><div class="amt">${money(sum(x.rows))}</div>${ic('chev')}</div>`).join('')}</div>`:`<div class="empty">${ic('archive')}<div><b>Nothing archived yet</b></div>Closed months are kept here, each with its own export.</div>`);
+}
+function adV(){
+  const a=archives().find(x=>x.id===curArch);if(!a){setTimeout(()=>go('archives'));return''}
+  return `<div class="bar"><button class="lnk" id="ad-back">Archive</button><b>${esc(a.name)}</b><span style="width:60px"></span></div>
+  <div class="hero"><small>${a.rows.length} receipts · closed ${longDate(a.closed)}</small><b>${money(sum(a.rows))}</b></div>
+  <div class="grp"><button class="act" id="ad-share">Email / Share ZIP${ic('chev')}</button><button class="act" id="ad-dl">Download ZIP${ic('chev')}</button><button class="act" id="ad-ren">Rename<span>${esc(a.name)}</span></button><button class="act" id="ad-res">Move back to current month${ic('chev')}</button><button class="act r" id="ad-del">Delete archive</button></div>
+  <div class="sec">Receipts</div>${rowsHTML(a.rows)}`;
+}
+function closeV(){
+  const act=active();
+  return `<div class="bar"><button class="lnk" data-go="list">Cancel</button><b>Close Month</b><span style="width:60px"></span></div>
+  <div class="hero"><small>${act.length} receipts</small><b>${money(sum(act))}</b></div>
+  <div class="grp"><label class="fld"><span>Name</span><input id="c-name" value="${esc(closeName||periodName(act))}"></label>
+  <label class="sw"><span>Download ZIP backup</span><input type="checkbox" id="c-dl" ${closeDl?'checked':''}></label></div>
+  <div class="note">These receipts move to the Archive and your current month starts empty. You can open, export or restore them any time.</div>
+  <button class="btn" id="c-go">Archive &amp; start new month</button>
+  <button class="btn g" id="c-share">Email / Share ZIP first</button>`;
+}
+function settingsV(){
+  return `<div class="bar"><span style="width:60px"></span><b>Settings</b><button class="lnk b" data-go="list">Done</button></div>
+  <div class="sec">Month-end reminder</div>
+  <div class="grp"><label class="fld"><span>Remind on</span><select id="s-day">${Array.from({length:28},(_,i)=>`<option value="${i+1}" ${i+1==stt.day?'selected':''}>Day ${i+1}</option>`).join('')}</select></label>
+  <label class="fld"><span>Email to</span><input id="s-mail" type="email" inputmode="email" autocapitalize="none" value="${esc(stt.email)}" placeholder="you@example.com"></label></div>
+  <div class="note">From this day each month, Receiptify reminds you to close the month. Receipts are stored on this device only, so keep the ZIP backups.</div>`;
+}
+
+/* events */
+function bind(){
+  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+  document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{cur=JSON.parse(JSON.stringify(all.find(r=>r.id===b.dataset.open)));isNew=false;back=view==='ad'?'ad':'list';go('form')});
+  document.querySelectorAll('[data-tag]').forEach(b=>b.onclick=()=>{flt.tag=flt.tag===b.dataset.tag?'':b.dataset.tag;render()});
+  document.querySelectorAll('[data-arch]').forEach(b=>b.onclick=()=>{curArch=b.dataset.arch;go('ad')});
+  const q=$('#q');if(q)q.oninput=e=>{flt.q=e.target.value;const p=e.target.selectionStart;render();const n=$('#q');n.focus();n.setSelectionRange(p,p)};
+  if(view==='form'){
+    $('#retake').onclick=()=>openCam('retake');
+    const pi=$('#pimg');if(pi)pi.onclick=()=>{$('#lb img').src=cur.img;$('#lb').hidden=false};
+    $('#cancel').onclick=()=>go(back);
+    $('#add-item').onclick=()=>{sync();cur.items.push({name:'',qty:1,price:''});render()};
+    const sm=$('#sum');if(sm)sm.onclick=()=>{sync();cur.total=itemsSum(cur).toFixed(2);render()};
+    document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{sync();cur.items.splice(+b.dataset.del,1);render()});
+    $('#save').onclick=()=>commit(false);
+    const sn=$('#save-next');if(sn)sn.onclick=()=>commit(true);
+    const d=$('#del');if(d)d.onclick=async()=>{if(d.dataset.s){await remove(cur.id);await load();go(back)}else{d.dataset.s=1;d.textContent='Tap again to confirm'}};
+  }
+  if(view==='settings'){$('#s-day').onchange=e=>{stt.day=+e.target.value;saveSet()};$('#s-mail').onchange=e=>{stt.email=e.target.value.trim();saveSet()}}
+  if(view==='close'){
+    $('#c-name').oninput=e=>closeName=e.target.value;$('#c-dl').onchange=e=>closeDl=e.target.checked;
+    $('#c-share').onclick=()=>shareZip(active(),$('#c-name').value||periodName(active()));
+    $('#c-go').onclick=closeMonth;
+  }
+  if(view==='ad'){
+    const a=archives().find(x=>x.id===curArch);if(!a)return;
+    $('#ad-back').onclick=()=>go('archives');
+    $('#ad-share').onclick=()=>shareZip(a.rows,a.name);$('#ad-dl').onclick=()=>dlZip(a.rows,a.name);
+    $('#ad-ren').onclick=async()=>{const n=(prompt('Archive name',a.name)||'').trim();if(!n)return;for(const r of a.rows){r.archName=n;await save(r)}await load();render()};
+    $('#ad-res').onclick=async()=>{for(const r of a.rows){r.archId=r.archName=r.archDate='';await save(r)}await load();toast('Moved back to current month');go('list')};
+    const d=$('#ad-del');d.onclick=async()=>{if(d.dataset.s){for(const r of a.rows)await remove(r.id);await load();go('archives')}else{d.dataset.s=1;d.textContent='Tap again to permanently delete'}};
+  }
+}
+$('#lb').onclick=()=>$('#lb').hidden=true;
+$('#n-list').onclick=()=>go('list');$('#n-arch').onclick=()=>go('archives');
+function sync(){
+  cur.merchant=$('#f-m').value;cur.date=$('#f-d').value||today();cur.total=$('#f-t').value;cur.category=$('#f-c').value;
+  cur.tags=$('#f-g').value.split(',').map(t=>t.trim().replace(/^#/,'')).filter(Boolean);cur.notes=$('#f-n').value;
+  document.querySelectorAll('[data-i]').forEach(i=>cur.items[+i.dataset.i][i.dataset.k]=i.value);
+}
+async function commit(next){
+  sync();if(!cur.merchant.trim()){toast('Add a merchant name');$('#f-m').focus();return}
+  cur.items=cur.items.filter(i=>i.name.trim()||i.price);
+  await save(cur);await load();toast('Saved');
+  if(next){go('list');openCam('new')}else go(back);
+}
+async function closeMonth(){
+  const act=active(),name=($('#c-name').value||'').trim()||periodName(act),now=today();
+  try{if($('#c-dl').checked)await dlZip(act,name,true)}catch(e){toast('ZIP failed. Month not closed.');return}
+  for(const r of act){r.archId='a'+now.replace(/-/g,'')+'-'+Date.now().toString(36);r.archName=name;r.archDate=now}
+  const id='a'+Date.now().toString(36);act.forEach(r=>r.archId=id);
+  for(const r of act)await save(r);
+  stt.lastClosed=now.slice(0,7);saveSet();closeName='';await load();toast(name+' archived');go('list');
+}
+
+/* export */
+const csv=rows=>rows.map(r=>r.map(c=>'"'+String(c==null?'':c).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+const clean=s=>String(s||'').replace(/[\\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim();
+async function buildZip(rows,label){
+  if(!window.JSZip)throw new Error('ZIP library not loaded.');
+  const z=new JSZip(),used={},sorted=[...rows].sort((a,b)=>a.date.localeCompare(b.date)),names=new Map();
+  sorted.forEach(r=>{if(!r.img)return;let b=r.date+' '+clean(r.merchant||'Receipt')+' '+(Number(r.total)||0).toFixed(2),n=b,i=2;while(used[n])n=b+' ('+i++ +')';used[n]=1;names.set(r.id,'Photos/'+n+'.jpg')});
+  z.file('Receipts.csv',csv([['Date','Merchant','Category','Total','Tags','Notes','Photo']].concat(sorted.map(r=>[r.date,r.merchant,r.category,r.total,(r.tags||[]).join(' '),r.notes,names.get(r.id)||'']))));
+  z.file('Line Items.csv',csv([['Date','Merchant','Item','Qty','Unit price','Line total']].concat(sorted.flatMap(r=>(r.items||[]).map(i=>[r.date,r.merchant,i.name,i.qty,i.price,((Number(i.qty)||1)*(Number(i.price)||0)).toFixed(2)])))));
+  sorted.forEach(r=>{if(r.img)z.file(names.get(r.id),r.img.split(',')[1],{base64:true})});
+  return z.generateAsync({type:'blob'});
+}
+const zipName=l=>'Receiptify - '+clean(l)+'.zip';
+async function dlZip(rows,label,quiet){
+  const b=await buildZip(rows,label),u=URL.createObjectURL(b),a=document.createElement('a');
+  a.href=u;a.download=zipName(label);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+  if(!quiet)toast('Saved to Downloads');
+}
+async function shareZip(rows,label){
+  try{
+    const b=await buildZip(rows,label),f=new File([b],zipName(label),{type:'application/zip'}),text=label+': '+rows.length+' receipts, '+money(sum(rows));
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Receiptify – '+label,text});return}
+    await dlZip(rows,label);
+    location.href='mailto:'+encodeURIComponent(stt.email)+'?subject='+encodeURIComponent('Receipts – '+label)+'&body='+encodeURIComponent(text+'\n\nAttach the downloaded ZIP.');
+  }catch(e){if(e&&e.name!=='AbortError')toast(e.message||'Could not share')}
+}
+
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+(async()=>{db=await openDB();await load();render()})();
+</script>
+</body>
+</html>
